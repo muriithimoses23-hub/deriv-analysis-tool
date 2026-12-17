@@ -320,6 +320,10 @@ with tab2:
     hot_pct = pcts[hottest]
     cold_pct = pcts[coldest]
 
+    # Always define these so Detail strings never throw NameError
+    under7_val = sum(counts[:7]) / total * 100
+    over2_val = sum(counts[3:]) / total * 100
+
     extreme = r < RSI_LOW or r > RSI_HIGH
 
     if extreme:
@@ -335,11 +339,9 @@ with tab2:
         else:
             trend_sig = "WAIT"
 
-        under7 = sum(counts[:7]) / total * 100
-        over2 = sum(counts[3:]) / total * 100
-        if under7 >= OU_MIN and under7 >= over2:
+        if under7_val >= OU_MIN and under7_val >= over2_val:
             ou_sig = "DIGITUNDER 7"
-        elif over2 >= OU_MIN and over2 > under7:
+        elif over2_val >= OU_MIN and over2_val > under7_val:
             ou_sig = "DIGITOVER 2"
         else:
             ou_sig = "WAIT"
@@ -369,7 +371,7 @@ with tab2:
             "Strategy": "Over / Under",
             "Suggested Signal": ou_sig,
             "How to set in Dashboard": "Contract = DIGITOVER (Barrier 2) or DIGITUNDER (Barrier 7).",
-            "Detail": f"Under 7: {under7:.1f}% | Over 2: {over2:.1f}% | RSI {r:.1f}"
+            "Detail": f"Under 7: {under7_val:.1f}% | Over 2: {over2_val:.1f}% | RSI {r:.1f}"
         },
         {
             "Strategy": "Even / Odd",
@@ -385,9 +387,9 @@ with tab2:
         }
     ]
 
-    st.markdown(f"*Selected Scan Mode:* {mode}")
+    st.markdown(f"**Selected Scan Mode:** `{mode}`")
     if pick and pick["sym"] == sym:
-        st.info(f"*Selected Mode Bias for {name}:* {pick['bias']}")
+        st.info(f"**Selected Mode Bias for {name}:** {pick['bias']}")
     st.dataframe(pd.DataFrame(sig_rows), use_container_width=True)
 
     if len(last5) == 5 and all(d >= 5 for d in last5):
